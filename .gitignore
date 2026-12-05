@@ -1,0 +1,15 @@
+node_modules
+.next
+out
+.netlify
+*.tsbuildinfo
+next-env.d.ts
+.env*
+!.env.example
+
+# raw source images (optimised copies live in public/)
+profile-pic/
+scripts/source-shots/
+
+# local tooling
+.claude/
