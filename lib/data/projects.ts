@@ -1,5 +1,8 @@
 // Featured projects. Screenshots live in /public/images/projects.
 
+export type RoleIcon = "farmer" | "shop" | "admin" | "patient" | "calendar" | "settings";
+export type BadgeIcon = "egg" | "smile";
+
 export interface Project {
   id: string;
   name: string;
@@ -15,16 +18,74 @@ export interface Project {
   accent: string;
   /** Extra structure for the featured case-study layout */
   caseStudy?: {
+    badge: BadgeIcon;
     problem: string;
     solution: string;
     metrics: { value: string; label: string }[];
-    roles: { name: "Farmer" | "Shopkeeper" | "Admin"; points: string[] }[];
+    /** Small label above the role cards, e.g. "Built for three roles" */
+    rolesTitle: string;
+    roles: { name: string; icon: RoleIcon; points: string[] }[];
     stack: { layer: string; items: string[] }[];
     callouts: string[];
   };
 }
 
 export const projects: Project[] = [
+  {
+    id: "brightsmile",
+    name: "BrightSmile",
+    tagline: "Dental clinic website with online booking and a staff dashboard",
+    description:
+      "A complete website for a dental clinic. Patients see every treatment with its price and duration, pick a free time and send a booking request in three steps, and the clinic team manages every request from a private dashboard.",
+    features: [
+      "Three-step online booking with live free time slots and no account needed",
+      "Overlap checks so the same time can't be booked twice",
+      "Staff-only dashboard to confirm, reschedule, cancel and complete appointments",
+      "Clinic settings for services, prices, opening hours, time zone and closed dates",
+    ],
+    tech: ["React", "Vite", "Supabase", "PostgreSQL", "Supabase Auth", "CSS"],
+    image: "/images/projects/brightsmile.webp",
+    imageAlt: "Bright Smile Dental Studio home page: 'Gentle dental care, in safe hands.' over a bright treatment room, with a next-available appointment card",
+    live: "https://brightsmile4u.netlify.app",
+    featured: true,
+    accent: "#2dd4bf",
+    caseStudy: {
+      badge: "smile",
+      problem:
+        "Booking a dentist usually means phoning during opening hours, with no way to see prices or free times first.",
+      solution:
+        "Patients choose a treatment, see clear prices and pick a free slot online. The clinic team confirms each request and runs the schedule from one dashboard.",
+      metrics: [
+        { value: "3 steps", label: "To book a visit" },
+        { value: "Live", label: "Free time slots" },
+        { value: "Auth", label: "Staff-only dashboard" },
+      ],
+      rolesTitle: "How it works",
+      roles: [
+        {
+          name: "Patients",
+          icon: "patient",
+          points: ["Browse treatments with prices and durations", "Pick a free date and time", "Book without creating an account"],
+        },
+        {
+          name: "Clinic team",
+          icon: "calendar",
+          points: ["Confirm, reschedule or cancel requests", "Search and filter appointments by status", "See the emails sent for each booking"],
+        },
+        {
+          name: "Clinic settings",
+          icon: "settings",
+          points: ["Manage services, prices and durations", "Set opening hours, time zone and booking rules", "Block dates when the clinic is closed"],
+        },
+      ],
+      stack: [
+        { layer: "Frontend", items: ["React", "Vite", "CSS"] },
+        { layer: "Backend", items: ["Supabase", "Supabase Auth"] },
+        { layer: "Data", items: ["PostgreSQL"] },
+      ],
+      callouts: ["Live time-slot availability", "Double-booking protection", "Staff dashboard"],
+    },
+  },
   {
     id: "farm2shop",
     name: "Farm2Shop",
@@ -42,9 +103,9 @@ export const projects: Project[] = [
     imageAlt: "Farm2Shop home page: 'Fairer Egg Trade. Stronger Farm-to-Shop Connections.' with a farmer holding egg trays",
     live: "https://farm2shop.netlify.app",
     github: "https://github.com/Kamrul-Naim/Farm2Shop-A-Direct-Farmer-to-Shopkeeper-Egg-Supply-Platform",
-    featured: true,
     accent: "#34d399",
     caseStudy: {
+      badge: "egg",
       problem:
         "In Bangladesh, eggs pass through up to five intermediaries between the farm and the shop, raising prices at every step.",
       solution:
@@ -54,10 +115,11 @@ export const projects: Project[] = [
         { value: "Up to 5", label: "Middlemen cut out" },
         { value: "JWT", label: "Role-based access" },
       ],
+      rolesTitle: "Built for three roles",
       roles: [
-        { name: "Farmer", points: ["Manage egg stock with images", "Set quantities and minimum order sizes"] },
-        { name: "Shopkeeper", points: ["Order directly from farmers", "Track orders", "Pay via SSLCommerz (demo)"] },
-        { name: "Admin", points: ["Verify farmers and shopkeepers", "Manage category pricing", "Track earnings"] },
+        { name: "Farmer", icon: "farmer", points: ["Manage egg stock with images", "Set quantities and minimum order sizes"] },
+        { name: "Shopkeeper", icon: "shop", points: ["Order directly from farmers", "Track orders", "Pay via SSLCommerz (demo)"] },
+        { name: "Admin", icon: "admin", points: ["Verify farmers and shopkeepers", "Manage category pricing", "Track earnings"] },
       ],
       stack: [
         { layer: "Frontend", items: ["React", "Tailwind CSS"] },
@@ -84,23 +146,5 @@ export const projects: Project[] = [
     live: "https://pulsecare4u.netlify.app",
     github: "https://github.com/Kamrul-Naim/PulseCare-Medical-Appointment-Management-System",
     accent: "#60a5fa",
-  },
-  {
-    id: "moviehub",
-    name: "MovieHub",
-    tagline: "Movie discovery & favourites app",
-    description:
-      "A fast, responsive movie discovery app powered by the TMDB API. Browse what's popular, search any title and keep a personal favourites list that survives page reloads.",
-    features: [
-      "Popular movies and title search via the TMDB API",
-      "Favourites saved with Local Storage and shared through React Context",
-      "Client-side routing with React Router",
-    ],
-    tech: ["React", "Vite", "React Router", "Context API", "TMDB API", "CSS"],
-    image: "/images/projects/moviehub.webp",
-    imageAlt: "MovieHub home page with a search bar and a grid of popular movie posters",
-    live: "https://moviehub-khaki-seven.vercel.app",
-    github: "https://github.com/Kamrul-Naim/MovieHub-Project",
-    accent: "#f87171",
   },
 ];

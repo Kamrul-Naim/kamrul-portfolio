@@ -11,15 +11,36 @@ import {
   useTransform,
   type MotionValue,
 } from "motion/react";
-import { ArrowRight, ArrowUpRight, Check, Egg, ShieldCheck, Sparkles, Store, Tractor } from "lucide-react";
-import { projects, type Project } from "@/lib/data/projects";
+import {
+  ArrowRight,
+  ArrowUpRight,
+  CalendarCheck,
+  Check,
+  Egg,
+  Settings2,
+  ShieldCheck,
+  Smile,
+  Sparkles,
+  Store,
+  Tractor,
+  UserRound,
+} from "lucide-react";
+import { projects, type BadgeIcon, type Project, type RoleIcon } from "@/lib/data/projects";
 import { useIsCoarsePointer } from "@/lib/hooks/useMediaQuery";
 import SectionHeading from "../ui/SectionHeading";
 import Reveal from "../ui/Reveal";
 import { GithubIcon } from "../ui/BrandIcons";
 
 const ease = [0.22, 1, 0.36, 1] as const;
-const roleIcon = { Farmer: Tractor, Shopkeeper: Store, Admin: ShieldCheck } as const;
+const roleIcon: Record<RoleIcon, typeof Tractor> = {
+  farmer: Tractor,
+  shop: Store,
+  admin: ShieldCheck,
+  patient: UserRound,
+  calendar: CalendarCheck,
+  settings: Settings2,
+};
+const badgeIcon: Record<BadgeIcon, typeof Egg> = { egg: Egg, smile: Smile };
 
 /* ---------- shared bits ---------- */
 
@@ -158,6 +179,7 @@ function Showcase({ project }: { project: Project }) {
 function FeaturedProject({ project }: { project: Project }) {
   const cs = project.caseStudy!;
   const accent = project.accent;
+  const Badge = badgeIcon[cs.badge];
 
   return (
     <Reveal>
@@ -177,7 +199,7 @@ function FeaturedProject({ project }: { project: Project }) {
           <div>
             <p className="inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.18em] text-emerald-300 sm:text-[11px] sm:tracking-[0.25em]">
               <span className="grid h-6 w-6 place-items-center rounded-full bg-emerald-400/15">
-                <Egg className="h-3.5 w-3.5" aria-hidden />
+                <Badge className="h-3.5 w-3.5" aria-hidden />
               </span>
               Featured case study · 01
             </p>
@@ -193,7 +215,7 @@ function FeaturedProject({ project }: { project: Project }) {
         </header>
 
         {/* showcase + story */}
-        <div className="relative mt-10 grid items-center gap-12 lg:grid-cols-[1.3fr_1fr] lg:gap-14">
+        <div className="relative mt-10 grid items-center gap-12 lg:grid-cols-[1.3fr_1fr] lg:gap-14 [&>*]:min-w-0">
           <Showcase project={project} />
 
           <div className="space-y-4">
@@ -210,12 +232,12 @@ function FeaturedProject({ project }: { project: Project }) {
               <p className="font-mono text-[11px] uppercase tracking-[0.25em] text-emerald-300">The solution</p>
               <p className="mt-2 text-[15px] leading-relaxed text-white/85">{cs.solution}</p>
             </div>
-            <dl className="grid grid-cols-3 gap-2 pt-2 sm:gap-3">
+            <dl className="grid grid-cols-3 gap-2 pt-2 sm:gap-3 [&>*]:min-w-0">
               {cs.metrics.map((m) => (
                 <div key={m.label} className="rounded-xl border border-white/10 bg-white/[0.03] px-1.5 py-3 text-center sm:px-3">
                   <dt className="sr-only">{m.label}</dt>
-                  <dd className="whitespace-nowrap font-display text-lg font-bold text-white sm:text-2xl">{m.value}</dd>
-                  <dd aria-hidden className="mt-0.5 text-[11px] leading-tight text-muted">
+                  <dd className="whitespace-nowrap font-display text-base font-bold text-white min-[400px]:text-lg sm:text-2xl">{m.value}</dd>
+                  <dd aria-hidden className="mt-0.5 break-words text-[10px] leading-tight text-muted min-[400px]:text-[11px]">
                     {m.label}
                   </dd>
                 </div>
@@ -226,10 +248,10 @@ function FeaturedProject({ project }: { project: Project }) {
 
         {/* roles */}
         <div className="relative mt-14">
-          <p className="mb-5 font-mono text-[11px] uppercase tracking-[0.25em] text-white/45">Built for three roles</p>
+          <p className="mb-5 font-mono text-[11px] uppercase tracking-[0.25em] text-white/45">{cs.rolesTitle}</p>
           <ul className="grid gap-4 md:grid-cols-3">
             {cs.roles.map((r, i) => {
-              const Icon = roleIcon[r.name];
+              const Icon = roleIcon[r.icon];
               return (
                 <motion.li
                   key={r.name}
@@ -346,7 +368,7 @@ function ProjectCard({ project, index }: { project: Project; index: number }) {
 }
 
 export default function Projects() {
-  const featured = projects.find((p) => p.caseStudy) ?? projects[0];
+  const featured = projects.find((p) => p.featured && p.caseStudy) ?? projects[0];
   const rest = projects.filter((p) => p !== featured);
   return (
     <section id="projects" aria-labelledby="projects-title" className="section-pad relative">
@@ -359,7 +381,7 @@ export default function Projects() {
               Things I&apos;ve <span className="text-gradient">built</span>
             </>
           }
-          description="Products built around real problems, from multi-role MERN platforms to API-driven apps. Every one is live and open source."
+          description="Products built around real problems, from a clinic booking platform to multi-role MERN marketplaces. Every one is live to try."
         />
         <FeaturedProject project={featured} />
 

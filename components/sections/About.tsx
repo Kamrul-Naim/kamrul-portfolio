@@ -22,7 +22,7 @@ const ease = [0.22, 1, 0.36, 1] as const;
 
 const stats = [
   { value: 3.88, decimals: 2, suffix: "", label: "CGPA in CSE" },
-  { value: 3, decimals: 0, suffix: "", label: "Full-stack products shipped" },
+  { value: 23, decimals: 0, suffix: "", label: "Full-stack products shipped" },
   { value: 2, decimals: 0, suffix: "×", label: "Programming contest finalist" },
   { value: 20, decimals: 0, suffix: "", label: "Technologies in my toolkit" },
 ];
@@ -50,7 +50,7 @@ const chapters = [
     icon: Layers,
     color: "#22d3ee",
     title: "Full-stack MERN",
-    detail: "Built Farm2Shop, PulseCare and MovieHub with MongoDB, Express.js, React and Node.js.",
+    detail: "Built Farm2Shop and PulseCare with MongoDB, Express.js, React and Node.js.",
   },
 ];
 
