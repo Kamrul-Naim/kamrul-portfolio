@@ -3,9 +3,11 @@ import { ArrowUp, Mail } from "lucide-react";
 import { navLinks, site } from "@/lib/data/site";
 import { scrollToId } from "@/lib/scroll";
 import { GithubIcon, LinkedinIcon } from "./ui/BrandIcons";
+import { useHasReviews } from "@/lib/reviews/useReviews";
 
 export default function Footer() {
   const year = new Date().getFullYear();
+  const hasReviews = useHasReviews();
   return (
     <footer className="relative z-0 border-t border-white/10 bg-space-950/60 backdrop-blur">
       <div className="container-x py-14">
@@ -34,7 +36,7 @@ export default function Footer() {
           <nav aria-label="Footer">
             <p className="mb-4 font-mono text-xs uppercase tracking-[0.25em] text-muted/70">Navigate</p>
             <ul className="grid grid-cols-2 gap-x-10 gap-y-2.5 sm:grid-cols-3">
-              {navLinks.map((l) => (
+              {navLinks.filter((l) => l.id !== "reviews" || hasReviews).map((l) => (
                 <li key={l.id}>
                   <a href={`#${l.id}`} onClick={(e) => { e.preventDefault(); scrollToId(l.id); }}
                     className="text-sm text-muted transition hover:text-white">{l.label}</a>

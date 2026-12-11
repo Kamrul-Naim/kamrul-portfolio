@@ -5,11 +5,15 @@ import { Download, Menu, X } from "lucide-react";
 import { navLinks, site, type SectionId } from "@/lib/data/site";
 import { scrollToId } from "@/lib/scroll";
 import { GithubIcon, LinkedinIcon } from "./ui/BrandIcons";
+import { useHasReviews } from "@/lib/reviews/useReviews";
 
 export default function Navbar() {
   const [active, setActive] = useState<SectionId>("home");
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+  const hasReviews = useHasReviews();
+  // the Reviews link only appears once there is something to read
+  const links = navLinks.filter((l) => l.id !== "reviews" || hasReviews);
 
   // Track the section currently in the middle of the viewport
   useEffect(() => {
@@ -83,7 +87,7 @@ export default function Navbar() {
           </a>
 
           <ul className="hidden items-center gap-1 lg:flex">
-            {navLinks.map((link) => (
+            {links.map((link) => (
               <li key={link.id}>
                 <a
                   href={`#${link.id}`}
@@ -143,7 +147,7 @@ export default function Navbar() {
           >
             <div className="flex h-full flex-col justify-between px-6 pb-10 pt-28">
               <ul className="space-y-2">
-                {navLinks.map((link, i) => (
+                {links.map((link, i) => (
                   <motion.li
                     key={link.id}
                     initial={{ opacity: 0, x: -24 }}

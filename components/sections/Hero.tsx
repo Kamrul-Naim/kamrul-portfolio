@@ -1,4 +1,5 @@
 "use client";
+import RatingBadge from "../reviews/RatingBadge";
 import dynamic from "next/dynamic";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
@@ -190,6 +191,7 @@ export default function Hero() {
                 </span>
                 Available for opportunities
               </span>
+              <RatingBadge />
             </span>
           </motion.div>
 
