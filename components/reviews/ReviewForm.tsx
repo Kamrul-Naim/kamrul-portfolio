@@ -219,8 +219,14 @@ export default function ReviewForm() {
               <GoogleButton onCredential={onCredential} />
             )}
           </div>
-          <p className="mt-6 flex items-center gap-2 text-xs text-white/40">
-            <ShieldCheck className="h-3.5 w-3.5" aria-hidden /> Google only shares your name, email and photo with this page.
+          <p className="mt-6 flex items-start gap-2 text-xs leading-relaxed text-white/40">
+            <ShieldCheck className="h-3.5 w-3.5 shrink-0" aria-hidden />
+            <span>
+              Google only shares your name, email and photo with this page.{" "}
+              <Link href="/privacy" className="underline underline-offset-2 hover:text-white/70">
+                Privacy policy
+              </Link>
+            </span>
           </p>
         </motion.section>
       )}

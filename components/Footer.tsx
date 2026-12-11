@@ -45,6 +45,9 @@ export default function Footer() {
               <li>
                 <a href={site.resume} download className="text-sm text-muted transition hover:text-white">Resume</a>
               </li>
+              <li>
+                <a href="/privacy" className="text-sm text-muted transition hover:text-white">Privacy</a>
+              </li>
             </ul>
           </nav>
         </div>
