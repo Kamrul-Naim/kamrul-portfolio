@@ -1,101 +1,156 @@
 "use client";
 import { useState } from "react";
-import { motion, useReducedMotion } from "motion/react";
-import { BadgeCheck } from "lucide-react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import { useReviews } from "@/lib/reviews/useReviews";
+import type { PublicReview } from "@/lib/reviews/shared";
 import SectionHeading from "../ui/SectionHeading";
 import Reveal from "../ui/Reveal";
 import Stars from "../reviews/Stars";
-import ReviewCard from "../reviews/ReviewCard";
 
-const PAGE = 6;
+const monthYear = new Intl.DateTimeFormat("en", { month: "long", year: "numeric" });
+const ease = [0.22, 1, 0.36, 1] as const;
+
+// Big type for short quotes, calmer type as they get longer.
+function quoteSize(len: number) {
+  if (len <= 140) return "text-2xl sm:text-3xl lg:text-[2.35rem] lg:leading-[1.3]";
+  if (len <= 320) return "text-xl sm:text-2xl lg:text-[1.75rem] lg:leading-[1.4]";
+  return "text-lg sm:text-xl lg:text-[1.3rem] lg:leading-[1.6]";
+}
+
+function Avatar({ name, src }: { name: string; src: string | null }) {
+  const [broken, setBroken] = useState(false);
+  const initials = name.split(/\s+/).slice(0, 2).map((w) => w[0]?.toUpperCase()).join("");
+  if (src && !broken) {
+    return (
+      // Google profile photos: plain <img> without a referrer, as Google requires
+      // eslint-disable-next-line @next/next/no-img-element
+      <img src={src} alt="" width={40} height={40} referrerPolicy="no-referrer" onError={() => setBroken(true)} className="h-10 w-10 shrink-0 rounded-full object-cover" />
+    );
+  }
+  return (
+    <span aria-hidden className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white/[0.07] text-xs font-semibold text-white/80">
+      {initials}
+    </span>
+  );
+}
+
+function Quote({ review }: { review: PublicReview }) {
+  const meta = [review.role, review.project].filter(Boolean).join(", ");
+  return (
+    <figure>
+      <Stars value={review.rating} size={16} />
+      <blockquote className={`mt-6 whitespace-pre-line font-display font-normal tracking-[-0.01em] text-white ${quoteSize(review.comment.length)}`}>
+        <span aria-hidden className="text-amber-200/70">“</span>
+        {review.comment}
+        <span aria-hidden className="text-amber-200/70">”</span>
+      </blockquote>
+      <figcaption className="mt-8 flex items-center gap-3">
+        <Avatar name={review.name} src={review.avatar} />
+        <span className="min-w-0 text-sm leading-snug">
+          <span className="block font-semibold text-white">{review.name}</span>
+          <span className="block text-muted">
+            {meta ? `${meta}, ` : ""}
+            {monthYear.format(new Date(review.createdAt))}
+          </span>
+        </span>
+      </figcaption>
+    </figure>
+  );
+}
 
 export default function Reviews() {
   const state = useReviews();
   const reduce = useReducedMotion();
-  const [shown, setShown] = useState(PAGE);
+  const [[index, dir], setPage] = useState<[number, number]>([0, 1]);
   const data = state.status === "ready" ? state.data : null;
   const has = !!data && data.summary.count > 0;
+  const total = data?.reviews.length ?? 0;
+  const go = (step: number) => total > 1 && setPage(([i]) => [(i + step + total) % total, step]);
+  const review = data?.reviews[index] ?? data?.reviews[0];
 
   // The section stays in the DOM (hidden) so the navbar can observe it once reviews arrive.
   return (
     <section id="reviews" aria-labelledby="reviews-title" hidden={!has} className="section-pad relative">
-      {has && (
+      {has && review && (
         <div className="container-x">
-          <SectionHeading
-            id="reviews-title"
-            eyebrow="Client reviews"
-            title={
-              <>
-                What clients <span className="text-gradient">say</span>
-              </>
-            }
-            description="Every review comes from a client who signed in with Google after we finished a project, one review per account."
-          />
+          <SectionHeading id="reviews-title" eyebrow="Client reviews" title="What clients say" />
 
-          <div className="grid gap-10 lg:grid-cols-[19rem_1fr] lg:gap-14 [&>*]:min-w-0">
-            {/* summary */}
-            <Reveal className="lg:sticky lg:top-28 lg:self-start">
-              <div className="rounded-3xl border border-amber-200/15 bg-gradient-to-b from-amber-300/[0.07] to-transparent p-6 sm:p-7">
-                <p className="flex items-end gap-3">
-                  <span className="font-display text-7xl font-extrabold leading-none tracking-tight text-white tabular-nums">
-                    {data.summary.average.toFixed(1)}
-                  </span>
-                  <span className="pb-2 text-sm text-white/50">out of 5</span>
-                </p>
-                <Stars value={data.summary.average} size={22} className="mt-4" />
-                <p className="mt-3 text-sm text-muted">
-                  Average of {data.summary.count} client review{data.summary.count === 1 ? "" : "s"}
-                </p>
-
-                <dl className="mt-6 space-y-2" aria-label="Rating breakdown">
-                  {[5, 4, 3, 2, 1].map((n) => {
-                    const c = data.summary.distribution[n - 1];
-                    const pct = data.summary.count ? (c / data.summary.count) * 100 : 0;
-                    return (
-                      <div key={n} className="grid grid-cols-[1.25rem_1fr_1.5rem] items-center gap-3 text-xs">
-                        <dt className="text-white/60 tabular-nums">{n}</dt>
-                        <dd className="h-2 overflow-hidden rounded-full bg-white/[0.07]" aria-label={`${c} review${c === 1 ? "" : "s"} with ${n} star${n === 1 ? "" : "s"}`}>
-                          <motion.span
-                            className="block h-full rounded-full bg-gradient-to-r from-amber-400 to-amber-200"
-                            initial={{ width: reduce ? `${pct}%` : 0 }}
-                            whileInView={{ width: `${pct}%` }}
-                            viewport={{ once: true }}
-                            transition={{ duration: 1, delay: (5 - n) * 0.08, ease: [0.22, 1, 0.36, 1] }}
-                          />
-                        </dd>
-                        <dd aria-hidden className="text-right text-white/45 tabular-nums">
-                          {c}
-                        </dd>
-                      </div>
-                    );
-                  })}
-                </dl>
-
-                <p className="mt-6 flex items-center gap-2 border-t border-white/10 pt-5 text-xs text-white/45">
-                  <BadgeCheck className="h-4 w-4 text-cyan-300" aria-hidden />
-                  Verified with Google sign-in
-                </p>
-              </div>
+          <div className="grid gap-12 border-t border-white/10 pt-10 md:pt-14 lg:grid-cols-[minmax(0,15rem)_minmax(0,1fr)] lg:gap-20">
+            {/* the average, said once and plainly */}
+            <Reveal>
+              <p className="font-display text-[5.5rem] font-semibold leading-none tracking-[-0.04em] text-white tabular-nums sm:text-[7rem]">
+                {data.summary.average.toFixed(1)}
+              </p>
+              <Stars value={data.summary.average} size={18} className="mt-4" />
+              <p className="mt-3 text-sm leading-relaxed text-muted">
+                Average from {data.summary.count} client{data.summary.count === 1 ? "" : "s"}, each verified by Google sign-in.
+              </p>
             </Reveal>
 
-            {/* reviews */}
-            <div>
-              <div className="gap-5 sm:columns-2 [&>*]:mb-5 [&>*]:break-inside-avoid">
-                {data.reviews.slice(0, shown).map((r) => (
-                  <ReviewCard key={r.id} review={r} />
-                ))}
+            {/* one review at a time */}
+            <Reveal delay={0.1}>
+              <div
+                role="group"
+                aria-roledescription="carousel"
+                aria-label="Client reviews"
+                tabIndex={total > 1 ? 0 : -1}
+                onKeyDown={(e) => {
+                  if (e.key === "ArrowRight") go(1);
+                  if (e.key === "ArrowLeft") go(-1);
+                }}
+                className="max-w-3xl rounded-sm outline-offset-8"
+              >
+                <div aria-live="polite" className="relative">
+                  <AnimatePresence mode="wait" initial={false} custom={dir}>
+                    <motion.div
+                      key={review.id}
+                      custom={dir}
+                      initial={reduce ? { opacity: 0 } : { opacity: 0, x: dir * 24 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      exit={reduce ? { opacity: 0 } : { opacity: 0, x: dir * -24 }}
+                      transition={{ duration: 0.45, ease }}
+                      drag={total > 1 && !reduce ? "x" : false}
+                      dragConstraints={{ left: 0, right: 0 }}
+                      dragElastic={0.15}
+                      onDragEnd={(_, info) => {
+                        if (info.offset.x < -60) go(1);
+                        else if (info.offset.x > 60) go(-1);
+                      }}
+                      className="touch-pan-y"
+                    >
+                      <Quote review={review} />
+                    </motion.div>
+                  </AnimatePresence>
+                </div>
+
+                {total > 1 && (
+                  <div className="mt-10 flex items-center gap-5">
+                    <div className="flex gap-2">
+                      <button
+                        type="button"
+                        onClick={() => go(-1)}
+                        aria-label="Previous review"
+                        className="grid h-11 w-11 place-items-center rounded-full border border-white/15 text-white/80 transition hover:border-white/40 hover:text-white"
+                      >
+                        <ArrowLeft className="h-4 w-4" aria-hidden />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => go(1)}
+                        aria-label="Next review"
+                        className="grid h-11 w-11 place-items-center rounded-full border border-white/15 text-white/80 transition hover:border-white/40 hover:text-white"
+                      >
+                        <ArrowRight className="h-4 w-4" aria-hidden />
+                      </button>
+                    </div>
+                    <p className="text-sm tabular-nums text-muted">
+                      <span className="text-white">{index + 1}</span> of {total}
+                    </p>
+                  </div>
+                )}
               </div>
-              {data.reviews.length > shown && (
-                <button
-                  type="button"
-                  onClick={() => setShown((s) => s + PAGE)}
-                  className="mt-2 rounded-full border border-white/15 bg-white/[0.04] px-5 py-2.5 text-sm font-semibold text-white transition hover:border-white/40"
-                >
-                  Show more reviews ({data.reviews.length - shown} left)
-                </button>
-              )}
-            </div>
+            </Reveal>
           </div>
         </div>
       )}
