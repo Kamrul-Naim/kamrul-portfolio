@@ -1,9 +1,13 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import StarField from "@/components/StarField";
+import { Figtree, Newsreader } from "next/font/google";
 import ReviewForm from "@/components/reviews/ReviewForm";
 import { site } from "@/lib/data/site";
+
+// This page has its own calm, light look, separate from the dark portfolio.
+const serif = Newsreader({ subsets: ["latin"], variable: "--serif", weight: ["400", "500"], display: "swap" });
+const sans = Figtree({ subsets: ["latin"], variable: "--sans", weight: ["400", "500", "600"], display: "swap" });
 
 export const metadata: Metadata = {
   title: "Review my work",
@@ -12,47 +16,75 @@ export const metadata: Metadata = {
   alternates: { canonical: "/review" },
 };
 
+export const viewport: Viewport = { themeColor: "#EEF2EE" };
+
+const palette = {
+  "--mist": "#EEF2EE", // page
+  "--ink": "#1E2B26", // text
+  "--muted": "#5B6B64", // secondary text (5.2:1 on mist)
+  "--line": "#D5DDD7",
+  "--line-strong": "#B9C6BE",
+  "--star-line": "#A9B8AF",
+  "--pine": "#2F5D50", // actions
+  "--pine-deep": "#244A40",
+  "--pine-soft": "#DCE8E2",
+  "--honey": "#E0A43A", // stars only
+  "--danger": "#A8443A",
+  "--danger-soft": "#F6E4E1",
+} as React.CSSProperties;
+
 export default function ReviewPage() {
   return (
-    <>
-      <StarField />
-      <header className="relative z-10 mx-auto flex w-full max-w-xl items-center justify-between px-5 pt-6 sm:pt-10">
-        <Link href="/" className="group inline-flex items-center gap-2.5 text-sm text-white/70 transition hover:text-white">
-          <span className="grid h-8 w-8 place-items-center rounded-lg bg-gradient-to-br from-cyan-400 to-violet-500 p-[1.5px]">
-            <span className="grid h-full w-full place-items-center rounded-[7px] bg-space-900 font-display text-[11px] font-extrabold text-white">
-              KH
-            </span>
-          </span>
-          {site.name}
-        </Link>
-      </header>
+    <div
+      style={palette}
+      className={`${serif.variable} ${sans.variable} relative min-h-svh bg-(--mist) font-(family-name:--sans) text-(--ink) [color-scheme:light] selection:bg-(--pine-soft) [&_:focus-visible]:outline-(--pine)`}
+    >
+      {/* keep overscroll in the same calm tone */}
+      <style>{`html{background:#EEF2EE}`}</style>
 
-      <main id="main" className="relative z-10 mx-auto w-full max-w-xl px-5 pb-24 pt-14 sm:pt-20">
-        <div className="flex items-center gap-4">
-          <span className="relative block h-14 w-14 shrink-0 rounded-full">
-            <span aria-hidden className="conic-ring absolute -inset-[2px] rounded-full" />
-            <span className="relative block h-full w-full overflow-hidden rounded-full bg-space-900">
-              <Image src={site.portrait} alt="" width={112} height={140} className="h-full w-full object-cover object-[50%_18%]" priority />
+      <div className="mx-auto flex min-h-svh w-full max-w-[34rem] flex-col px-6 pb-14 pt-8 sm:pt-12">
+        <header>
+          <Link href="/" className="inline-flex items-center gap-3 rounded-full">
+            <Image
+              src={site.portrait}
+              alt=""
+              width={80}
+              height={100}
+              priority
+              className="h-10 w-10 rounded-full object-cover object-[50%_18%]"
+            />
+            <span className="leading-tight">
+              <span className="block text-[15px] font-semibold">{site.name}</span>
+              <span className="block text-[13px] text-(--muted)">Software Developer</span>
             </span>
-          </span>
-          <p className="text-sm leading-snug text-white/60">
-            Thanks for working with me.
-            <br />
-            <span className="text-white/90">{site.name}, Software Developer</span>
+          </Link>
+        </header>
+
+        <main id="main" className="mt-16 flex-1 sm:mt-20">
+          <h1 className="font-(family-name:--serif) text-[clamp(2.25rem,7vw,2.9rem)] font-normal leading-[1.08] tracking-[-0.01em]">
+            How was working with me?
+          </h1>
+          <p className="mt-4 max-w-[28rem] text-[16px] leading-relaxed text-(--muted)">
+            Your honest rating helps future clients decide. It takes about two minutes.
           </p>
-        </div>
 
-        <h1 className="mt-10 font-display text-[clamp(2.4rem,8vw,3.6rem)] font-extrabold leading-[0.98] tracking-[-0.035em] text-white">
-          How was working with me?
-        </h1>
-        <p className="mt-5 max-w-[34rem] text-base leading-relaxed text-muted sm:text-lg">
-          Rate the project out of five and tell future clients what it was like. It takes about two minutes.
-        </p>
+          <div className="mt-10">
+            <ReviewForm />
+          </div>
+        </main>
 
-        <div className="mt-12 rounded-[1.75rem] border border-white/10 bg-space-900/60 p-4 shadow-[0_40px_80px_-40px_rgba(0,0,0,0.9)] backdrop-blur-md min-[360px]:p-5 sm:p-8">
-          <ReviewForm />
-        </div>
-      </main>
-    </>
+        <footer className="mt-16 text-[12.5px] text-(--muted)">
+          <Link href="/" className="hover:text-(--ink)">
+            kamrulnaim.netlify.app
+          </Link>
+          <span aria-hidden className="mx-2">
+            /
+          </span>
+          <Link href="/privacy" className="hover:text-(--ink)">
+            Privacy
+          </Link>
+        </footer>
+      </div>
+    </div>
   );
 }

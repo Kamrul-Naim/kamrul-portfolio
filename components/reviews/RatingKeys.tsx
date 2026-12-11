@@ -1,11 +1,14 @@
 "use client";
 import { useId, useState } from "react";
-import { Star } from "lucide-react";
 import { ratingWords } from "@/lib/reviews/shared";
 
+// A soft, rounded star, drawn here so the stroke and fill can change independently.
+const STAR =
+  "M12 2.8c.4 0 .7.2.9.6l2.3 4.7 5.2.8c.8.1 1.1 1.1.5 1.7l-3.8 3.7.9 5.2c.1.8-.7 1.4-1.4 1l-4.6-2.4-4.6 2.4c-.7.4-1.6-.2-1.4-1l.9-5.2L3.1 10.6c-.6-.6-.3-1.6.5-1.7l5.2-.8 2.3-4.7c.2-.4.5-.6.9-.6Z";
+
 /**
- * Five star keycaps, the same physical language as the Skills keyboard.
- * Native radio inputs underneath, so arrow keys, Tab and screen readers work as usual.
+ * Five large stars on native radio inputs: arrow keys, Tab and screen readers work as usual.
+ * Colours come from the review page's CSS variables (--honey, --star-line, --ink, --muted).
  */
 export default function RatingKeys({
   value,
@@ -24,57 +27,48 @@ export default function RatingKeys({
 
   return (
     <fieldset aria-describedby={describedBy} aria-invalid={invalid || undefined}>
-      <legend className="mb-4 text-sm text-white/70">Your rating</legend>
-      <div>
-        <div className="flex gap-1 min-[360px]:gap-1.5 sm:gap-2.5" onPointerLeave={() => setHover(0)}>
-          {[1, 2, 3, 4, 5].map((n) => {
-            const lit = n <= shown;
-            const pressed = n <= value;
-            return (
-              <label
-                key={n}
-                onPointerEnter={(e) => e.pointerType === "mouse" && setHover(n)}
-                className="group relative cursor-pointer select-none"
+      <legend className="text-[15px] font-medium text-(--ink)">How would you rate the project?</legend>
+      <div className="-ml-1 mt-3 flex items-center gap-0.5 sm:gap-1.5" onPointerLeave={() => setHover(0)}>
+        {[1, 2, 3, 4, 5].map((n) => {
+          const lit = n <= shown;
+          return (
+            <label
+              key={n}
+              onPointerEnter={(e) => e.pointerType === "mouse" && setHover(n)}
+              className="group relative cursor-pointer rounded-full p-1"
+            >
+              <input
+                type="radio"
+                name={name}
+                value={n}
+                checked={value === n}
+                onChange={() => onChange(n)}
+                className="peer sr-only"
+                aria-label={`${n} star${n > 1 ? "s" : ""}, ${ratingWords[n]}`}
+              />
+              <svg
+                viewBox="0 0 24 24"
+                aria-hidden
+                className={`h-10 w-10 transition-transform duration-300 ease-[cubic-bezier(.34,1.56,.64,1)] group-active:scale-90 sm:h-12 sm:w-12 ${
+                  n === value ? "scale-110" : "group-hover:scale-105"
+                }`}
               >
-                <input
-                  type="radio"
-                  name={name}
-                  value={n}
-                  checked={value === n}
-                  onChange={() => onChange(n)}
-                  className="peer sr-only"
-                  aria-label={`${n} star${n > 1 ? "s" : ""}, ${ratingWords[n]}`}
+                <path
+                  d={STAR}
+                  fill={lit ? "var(--honey)" : "transparent"}
+                  stroke={lit ? "var(--honey)" : invalid ? "var(--danger)" : "var(--star-line)"}
+                  strokeWidth={1.3}
+                  strokeLinejoin="round"
+                  className="transition-[fill,stroke] duration-200"
                 />
-                {/* key well */}
-                <span aria-hidden className="block rounded-[14px] bg-black/50 p-[3px] shadow-[inset_0_2px_6px_rgba(0,0,0,0.7)] peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-amber-300">
-                  <span
-                    className="grid h-10 w-10 place-items-center rounded-[11px] transition-[transform,box-shadow,background] duration-200 ease-out min-[360px]:h-11 min-[360px]:w-11 min-[420px]:h-14 min-[420px]:w-14 sm:h-16 sm:w-16"
-                    style={{
-                      transform: pressed ? "translateY(3px)" : lit ? "translateY(-1px)" : "translateY(0)",
-                      background: lit
-                        ? "linear-gradient(160deg, #fcd34d 0%, #f59e0b 45%, #b45309 100%)"
-                        : "linear-gradient(160deg, #222a4d 0%, #151a33 60%, #0f1328 100%)",
-                      boxShadow: pressed
-                        ? "0 2px 0 #5b2b06, 0 0 28px -4px rgba(251,191,36,0.55), inset 0 1px 0 rgba(255,255,255,0.45)"
-                        : lit
-                          ? "0 6px 0 #6b3407, 0 0 22px -6px rgba(251,191,36,0.5), inset 0 1px 0 rgba(255,255,255,0.45)"
-                          : "0 5px 0 #070915, inset 0 1px 0 rgba(255,255,255,0.08)",
-                    }}
-                  >
-                    <Star
-                      className={`h-5 w-5 transition-colors sm:h-6 sm:w-6 ${lit ? "text-amber-50 drop-shadow-[0_1px_0_rgba(120,53,15,0.6)]" : "text-white/25 group-hover:text-white/45"}`}
-                      fill="currentColor"
-                      strokeWidth={0}
-                    />
-                  </span>
-                </span>
-              </label>
-            );
-          })}
-        </div>
+              </svg>
+              <span aria-hidden className="pointer-events-none absolute inset-0 rounded-full ring-(--pine) peer-focus-visible:ring-2" />
+            </label>
+          );
+        })}
       </div>
-      <p aria-live="polite" className="mt-3 h-6 font-display text-base font-semibold text-amber-200">
-        {ratingWords[shown]}
+      <p aria-live="polite" className="mt-1.5 h-5 text-sm text-(--muted)">
+        {shown ? ratingWords[shown] : "Tap a star to rate"}
       </p>
     </fieldset>
   );

@@ -2,11 +2,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { ArrowUpRight, Loader2, LogOut, ShieldCheck, TriangleAlert } from "lucide-react";
+import { ArrowUpRight, Loader2, TriangleAlert } from "lucide-react";
 import { LIMITS, type PublicReview } from "@/lib/reviews/shared";
 import RatingKeys from "./RatingKeys";
 import { FloatingInput, FloatingTextarea } from "./FloatingField";
-import ReviewCard, { Avatar } from "./ReviewCard";
+import Stars from "./Stars";
 
 const CLIENT_ID = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID ?? "";
 const ease = [0.22, 1, 0.36, 1] as const;
@@ -55,6 +55,9 @@ type FieldErrors = Partial<Record<"rating" | "name" | "comment", string>>;
 
 /* ---------- pieces ---------- */
 
+const serif = "font-(family-name:--serif)";
+const monthYear = new Intl.DateTimeFormat("en", { month: "long", year: "numeric" });
+
 function GoogleButton({ onCredential }: { onCredential: (c: string) => void }) {
   const ref = useRef<HTMLDivElement>(null);
   const [failed, setFailed] = useState(false);
@@ -67,8 +70,8 @@ function GoogleButton({ onCredential }: { onCredential: (c: string) => void }) {
       .then((gis) => {
         if (!alive || !ref.current) return;
         gis.initialize({ client_id: CLIENT_ID, callback: (r) => cb.current(r.credential), ux_mode: "popup", context: "use" });
-        const width = Math.min(360, ref.current.offsetWidth || 320);
-        gis.renderButton(ref.current, { theme: "filled_black", size: "large", shape: "pill", text: "continue_with", width, logo_alignment: "left", locale: "en" });
+        const width = Math.min(340, ref.current.offsetWidth || 320);
+        gis.renderButton(ref.current, { theme: "outline", size: "large", shape: "pill", text: "continue_with", width, logo_alignment: "left", locale: "en" });
       })
       .catch(() => alive && setFailed(true));
     return () => {
@@ -78,21 +81,18 @@ function GoogleButton({ onCredential }: { onCredential: (c: string) => void }) {
 
   if (failed) {
     return (
-      <p className="flex items-start gap-2 text-sm text-rose-300">
-        <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
-        Google sign-in could not load. Turn off any blocker for accounts.google.com, then reload this page.
-      </p>
+      <Notice>Google sign-in could not load. Turn off any blocker for accounts.google.com, then reload this page.</Notice>
     );
   }
-  return <div ref={ref} className="h-11 w-full max-w-[360px] [color-scheme:light]" />;
+  return <div ref={ref} className="h-11 w-full max-w-[340px]" />;
 }
 
-function Banner({ children, tone = "error" }: { children: React.ReactNode; tone?: "error" | "info" }) {
+function Notice({ children, tone = "error" }: { children: React.ReactNode; tone?: "error" | "info" }) {
   return (
     <p
       role={tone === "error" ? "alert" : "status"}
-      className={`flex items-start gap-2.5 rounded-2xl border px-4 py-3 text-sm ${
-        tone === "error" ? "border-rose-400/30 bg-rose-500/10 text-rose-100" : "border-cyan-300/25 bg-cyan-400/10 text-cyan-50"
+      className={`flex items-start gap-2.5 rounded-[14px] px-4 py-3 text-sm leading-relaxed ${
+        tone === "error" ? "bg-(--danger-soft) text-(--danger)" : "bg-white text-(--muted)"
       }`}
     >
       <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
@@ -101,12 +101,47 @@ function Banner({ children, tone = "error" }: { children: React.ReactNode; tone?
   );
 }
 
+function Avatar({ name, src, size = 36 }: { name: string; src: string | null; size?: number }) {
+  const [broken, setBroken] = useState(false);
+  const initials = name.split(/\s+/).slice(0, 2).map((w) => w[0]?.toUpperCase()).join("");
+  if (src && !broken) {
+    return (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img src={src} alt="" width={size} height={size} referrerPolicy="no-referrer" onError={() => setBroken(true)}
+        className="shrink-0 rounded-full object-cover" style={{ width: size, height: size }} />
+    );
+  }
+  return (
+    <span aria-hidden className="grid shrink-0 place-items-center rounded-full bg-(--pine-soft) text-xs font-semibold text-(--pine)" style={{ width: size, height: size }}>
+      {initials}
+    </span>
+  );
+}
+
+/** The review as it will look, in this page's light style. */
+function Preview({ review }: { review: PublicReview }) {
+  const meta = [review.role, review.project].filter(Boolean).join(", ");
+  return (
+    <figure className="rounded-[18px] bg-white p-6 shadow-[0_1px_0_var(--line),0_12px_32px_-18px_rgba(30,43,38,0.25)]">
+      <div className="flex items-center justify-between gap-3">
+        <Stars value={review.rating} size={18} tone="light" />
+        <time dateTime={review.createdAt} className="text-xs text-(--muted)">{monthYear.format(new Date(review.createdAt))}</time>
+      </div>
+      <blockquote className={`${serif} mt-4 whitespace-pre-line text-[17px] leading-relaxed text-(--ink)`}>{review.comment}</blockquote>
+      <figcaption className="mt-5 flex items-center gap-3 border-t border-(--line) pt-4">
+        <Avatar name={review.name} src={review.avatar} />
+        <span className="min-w-0">
+          <span className="block truncate text-sm font-semibold text-(--ink)">{review.name}</span>
+          {meta && <span className="block truncate text-[13px] text-(--muted)">{meta}</span>}
+        </span>
+      </figcaption>
+    </figure>
+  );
+}
+
 function PortfolioLink() {
   return (
-    <Link
-      href="/#reviews"
-      className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-3 text-sm font-semibold text-space-950 transition hover:bg-amber-100"
-    >
+    <Link href="/#reviews" className="inline-flex items-center gap-1.5 text-sm font-semibold text-(--pine) underline-offset-4 hover:underline">
       See it on my portfolio <ArrowUpRight className="h-4 w-4" aria-hidden />
     </Link>
   );
@@ -184,127 +219,69 @@ export default function ReviewForm() {
     }
   }
 
-  const enter = reduce ? { opacity: 0 } : { opacity: 0, y: 18 };
+  const enter = reduce ? { opacity: 0 } : { opacity: 0, y: 12 };
+  const shown = { opacity: 1, y: 0 };
 
-  if (!CLIENT_ID) {
-    return (
-      <Banner tone="info">
-        Reviews open soon. Sign-in with Google is not switched on for this site yet.
-      </Banner>
-    );
-  }
+  if (!CLIENT_ID) return <Notice tone="info">Reviews open soon. Sign-in with Google is not switched on for this site yet.</Notice>;
 
   return (
     <AnimatePresence mode="wait" initial={false}>
       {(stage.kind === "signin" || stage.kind === "checking") && (
-        <motion.section key="signin" initial={enter} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.45, ease }} aria-labelledby="signin-title">
-          <h2 id="signin-title" className="font-display text-lg font-semibold text-white">
-            Sign in to leave your review
-          </h2>
-          <p className="mt-2 text-[15px] leading-relaxed text-muted">
-            Signing in with Google confirms the review is really from you and keeps it to one per account. Your name and profile photo
-            appear with the review. Your email address is never shown.
+        <motion.section key="signin" initial={enter} animate={shown} exit={{ opacity: 0 }} transition={{ duration: 0.4, ease }} aria-label="Sign in">
+          <p className="text-[15px] leading-relaxed text-(--muted)">
+            Sign in with Google to continue. It keeps reviews to one per person, and your email is never shown.
           </p>
           {stage.kind === "signin" && stage.notice && (
             <div className="mt-5">
-              <Banner>{stage.notice}</Banner>
+              <Notice>{stage.notice}</Notice>
             </div>
           )}
-          <div className="mt-7 min-h-11">
+          <div className="mt-6 min-h-11">
             {stage.kind === "checking" ? (
-              <p className="flex items-center gap-2 text-sm text-white/70" role="status">
+              <p className="flex h-11 items-center gap-2 text-sm text-(--muted)" role="status">
                 <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> Checking your account…
               </p>
             ) : (
               <GoogleButton onCredential={onCredential} />
             )}
           </div>
-          <p className="mt-6 flex items-start gap-2 text-xs leading-relaxed text-white/40">
-            <ShieldCheck className="h-3.5 w-3.5 shrink-0" aria-hidden />
-            <span>
-              Google only shares your name, email and photo with this page.{" "}
-              <Link href="/privacy" className="underline underline-offset-2 hover:text-white/70">
-                Privacy policy
-              </Link>
-            </span>
+          <p className="mt-5 text-[13px] text-(--muted)">
+            Google shares only your name, email and photo.{" "}
+            <Link href="/privacy" className="underline underline-offset-2 hover:text-(--ink)">
+              Privacy policy
+            </Link>
           </p>
         </motion.section>
       )}
 
       {stage.kind === "form" && (
-        <motion.form
-          key="form"
-          noValidate
-          onSubmit={submit}
-          initial={enter}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.55, ease }}
-          className="space-y-8"
-          aria-label="Your review"
-        >
-          <div className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.03] p-3 pr-2">
-            <Avatar name={stage.profile.name} src={stage.profile.avatar} size={40} />
-            <span className="min-w-0 flex-1">
-              <span className="block truncate text-sm font-medium text-white">Posting as {stage.profile.name}</span>
-              <span className="block truncate text-xs text-white/45">{stage.profile.email}</span>
+        <motion.form key="form" noValidate onSubmit={submit} initial={enter} animate={shown} exit={{ opacity: 0 }} transition={{ duration: 0.45, ease }} aria-label="Your review">
+          <div className="flex items-center gap-3 text-sm">
+            <Avatar name={stage.profile.name} src={stage.profile.avatar} size={32} />
+            <span className="min-w-0 flex-1 truncate text-(--muted)">
+              Posting as <span className="font-medium text-(--ink)">{stage.profile.name}</span>
             </span>
-            <button
-              type="button"
-              onClick={switchAccount}
-              title="Switch account"
-              className="inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-2 text-xs font-medium text-white/60 transition hover:bg-white/5 hover:text-white"
-            >
-              <LogOut className="h-3.5 w-3.5" aria-hidden />
-              <span className="sr-only min-[420px]:not-sr-only">Switch account</span>
+            <button type="button" onClick={switchAccount} className="shrink-0 text-[13px] font-medium text-(--pine) underline-offset-4 hover:underline">
+              Switch
             </button>
           </div>
 
-          <div>
-            <RatingKeys
-              value={rating}
-              onChange={(v) => {
-                setRating(v);
-                setErrors((er) => ({ ...er, rating: undefined }));
-              }}
-              invalid={!!errors.rating}
-              describedBy="rating-help"
-            />
-            <p id="rating-help" tabIndex={-1} className="mt-1 text-xs text-rose-300 outline-none">
-              {errors.rating}
-            </p>
-          </div>
+          <hr className="my-8 border-(--line)" />
 
-          <div className="space-y-4">
-            <FloatingInput
-              id="name"
-              label="Name shown on the review"
-              autoComplete="name"
-              value={name}
-              maxLength={LIMITS.name.max}
-              onChange={(e) => setName(e.target.value)}
-              error={errors.name}
-              required
-            />
-            <div className="grid gap-4 sm:grid-cols-2">
-              <FloatingInput
-                id="role"
-                label="Role and company"
-                autoComplete="organization-title"
-                value={role}
-                maxLength={LIMITS.role.max}
-                onChange={(e) => setRole(e.target.value)}
-                hint="Optional, e.g. Founder, Acme Ltd"
-              />
-              <FloatingInput
-                id="project"
-                label="What I built for you"
-                value={project}
-                maxLength={LIMITS.project.max}
-                onChange={(e) => setProject(e.target.value)}
-                hint="Optional, e.g. Booking website"
-              />
-            </div>
+          <RatingKeys
+            value={rating}
+            onChange={(v) => {
+              setRating(v);
+              setErrors((er) => ({ ...er, rating: undefined }));
+            }}
+            invalid={!!errors.rating}
+            describedBy="rating-help"
+          />
+          <p id="rating-help" tabIndex={-1} className="text-[12.5px] text-(--danger) outline-none empty:hidden">
+            {errors.rating}
+          </p>
+
+          <div className="mt-8 space-y-4">
             <FloatingTextarea
               id="comment"
               label="Your review"
@@ -320,53 +297,84 @@ export default function ReviewForm() {
               hint="How did the project go, and what was it like working together?"
               required
             />
+            <FloatingInput
+              id="name"
+              label="Name shown with your review"
+              autoComplete="name"
+              value={name}
+              maxLength={LIMITS.name.max}
+              onChange={(e) => setName(e.target.value)}
+              error={errors.name}
+              required
+            />
+            <div className="grid gap-4 sm:grid-cols-2">
+              <FloatingInput
+                id="role"
+                label="Role and company (optional)"
+                autoComplete="organization-title"
+                value={role}
+                maxLength={LIMITS.role.max}
+                onChange={(e) => setRole(e.target.value)}
+              />
+              <FloatingInput
+                id="project"
+                label="What I built (optional)"
+                value={project}
+                maxLength={LIMITS.project.max}
+                onChange={(e) => setProject(e.target.value)}
+              />
+            </div>
           </div>
 
-          {formError && <Banner>{formError}</Banner>}
+          {formError && (
+            <div className="mt-6">
+              <Notice>{formError}</Notice>
+            </div>
+          )}
 
-          <div className="flex flex-col-reverse items-start gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-xs text-white/40">Your review goes live on kamrulnaim.netlify.app straight away.</p>
-            <button
-              type="submit"
-              disabled={sending}
-              className="inline-flex w-full shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-gradient-to-b from-amber-200 to-amber-400 px-7 py-3.5 text-sm font-semibold text-amber-950 shadow-[0_4px_0_#92400e,0_14px_30px_-12px_rgba(251,191,36,0.6)] transition active:translate-y-[3px] active:shadow-[0_1px_0_#92400e] disabled:opacity-60 sm:w-auto"
-            >
-              {sending && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
-              {sending ? "Posting review…" : "Post review"}
-            </button>
-          </div>
+          <button
+            type="submit"
+            disabled={sending}
+            className="mt-8 inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-(--pine) px-7 text-[15px] font-semibold text-white transition hover:bg-(--pine-deep) active:scale-[0.99] disabled:opacity-60"
+          >
+            {sending && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
+            {sending ? "Posting review…" : "Post review"}
+          </button>
+          <p className="mt-3 text-center text-[12.5px] text-(--muted)">Your review appears on my portfolio straight away.</p>
         </motion.form>
       )}
 
       {stage.kind === "done" && (
-        <motion.section key="done" initial={enter} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.55, ease }} aria-labelledby="done-title" role="status">
-          <h2 id="done-title" className="font-display text-2xl font-bold text-white sm:text-3xl">
-            Review posted. Thank you, {stage.review.name.split(" ")[0]}.
+        <motion.section key="done" initial={enter} animate={shown} transition={{ duration: 0.45, ease }} aria-labelledby="done-title" role="status">
+          <h2 id="done-title" className={`${serif} text-[28px] leading-tight text-(--ink)`}>
+            Thank you, {stage.review.name.split(" ")[0]}.
           </h2>
-          <p className="mt-2 text-[15px] text-muted">It is now live on my portfolio, exactly as it appears here.</p>
-          <ReviewCard review={stage.review} className="mt-7" />
+          <p className="mt-2 text-[15px] text-(--muted)">Your review is live on my portfolio.</p>
           <div className="mt-7">
+            <Preview review={stage.review} />
+          </div>
+          <div className="mt-6">
             <PortfolioLink />
           </div>
         </motion.section>
       )}
 
       {stage.kind === "already" && (
-        <motion.section key="already" initial={enter} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.55, ease }} aria-labelledby="already-title">
-          <h2 id="already-title" className="font-display text-2xl font-bold text-white sm:text-3xl">
-            You have already reviewed my work
+        <motion.section key="already" initial={enter} animate={shown} transition={{ duration: 0.45, ease }} aria-labelledby="already-title">
+          <h2 id="already-title" className={`${serif} text-[28px] leading-tight text-(--ink)`}>
+            You have already left a review
           </h2>
-          <p className="mt-2 text-[15px] text-muted">
-            Each Google account can post one review.{stage.review ? " This is the one you posted:" : ""}
+          <p className="mt-2 text-[15px] text-(--muted)">
+            Each Google account can post one review.{stage.review ? " Here is yours." : ""}
           </p>
-          {stage.review && <ReviewCard review={stage.review} className="mt-7" />}
-          <div className="mt-7 flex flex-wrap items-center gap-3">
+          {stage.review && (
+            <div className="mt-7">
+              <Preview review={stage.review} />
+            </div>
+          )}
+          <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
             <PortfolioLink />
-            <button
-              type="button"
-              onClick={switchAccount}
-              className="rounded-full px-4 py-3 text-sm font-medium text-white/60 transition hover:bg-white/5 hover:text-white"
-            >
+            <button type="button" onClick={switchAccount} className="text-sm font-medium text-(--muted) underline-offset-4 hover:text-(--ink) hover:underline">
               Use a different Google account
             </button>
           </div>
