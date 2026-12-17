@@ -20,9 +20,10 @@ export const site = {
 } as const;
 
 export const navLinks = [
-  { id: "work", label: "Work" },
-  { id: "process", label: "Process" },
   { id: "about", label: "About" },
+  { id: "skills", label: "Skills" },
+  { id: "projects", label: "Projects" },
+  { id: "services", label: "Services" },
   { id: "reviews", label: "Reviews" },
 ] as const;
 
@@ -40,16 +41,8 @@ export const hero = {
 /** The endless strip under the hero. */
 export const skillStrip = ["React", "Node.js", "Express", "MongoDB", "TypeScript", "REST APIs", "Tailwind CSS", "C++"] as const;
 
-/**
- * The superhero mask reveal on the About photo.
- * Until `maskImage` points to the AI-edited version of the portrait, a drawn placeholder cowl is shown.
- */
-export const maskReveal = {
-  hero: "Batman",
-  maskImage: null as string | null,
-} as const;
 
-export type SectionId = (typeof navLinks)[number]["id"] | "home" | "contact";
+export type SectionId = (typeof navLinks)[number]["id"] | "home" | "process" | "contact";
 
 export const about = {
   summary:

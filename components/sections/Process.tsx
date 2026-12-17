@@ -42,7 +42,7 @@ export default function Process() {
       <div className="container-x" ref={ref}>
         <SectionHeading
           id="process-title"
-          index="02"
+          index="05"
           label="Process"
           title={
             <>

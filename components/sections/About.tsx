@@ -1,61 +1,146 @@
 "use client";
+import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
+import { animate, useInView, useReducedMotion } from "motion/react";
+import { MapPin } from "lucide-react";
 import { about, site } from "@/lib/data/site";
 import SectionHeading from "../ui/SectionHeading";
 import Reveal from "../ui/Reveal";
-import MaskReveal from "../site/MaskReveal";
 
-const strengths = ["Full-stack MERN", "Problem solving", "Clean, readable code"];
+const stats = [
+  { value: 3.88, decimals: 2, suffix: "", label: "CGPA in CSE" },
+  { value: 23, decimals: 0, suffix: "", label: "Full-stack products shipped" },
+  { value: 2, decimals: 0, suffix: "×", label: "Programming contest finalist" },
+  { value: 20, decimals: 0, suffix: "", label: "Technologies in my toolkit" },
+];
+
+const chapters = [
+  { title: "Foundations in C++", detail: "Data structures and algorithms taught me to think about correctness and efficiency first." },
+  { title: about.highlights[0].title, detail: about.highlights[0].detail },
+  { title: about.highlights[1].title, detail: about.highlights[1].detail },
+  { title: "Full-stack MERN", detail: "Built Farm2Shop and PulseCare with MongoDB, Express.js, React and Node.js." },
+];
+
+function Stat({ stat, index }: { stat: (typeof stats)[number]; index: number }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const inView = useInView(ref, { once: true, margin: "0px 0px -10% 0px" });
+  const reduce = useReducedMotion();
+  const [n, setN] = useState(stat.value);
+  const started = useRef(false);
+
+  useEffect(() => {
+    if (!inView || reduce || started.current) return;
+    started.current = true;
+    const c = animate(0, stat.value, { duration: 1.4, delay: index * 0.1, ease: [0.22, 1, 0.36, 1], onUpdate: setN });
+    return () => c.stop();
+  }, [inView, reduce, stat.value, index]);
+
+  return (
+    <div ref={ref} className="border-t border-line pt-5">
+      <p className="headline text-[clamp(2.6rem,4.6vw,3.6rem)] tabular-nums text-ink">
+        <span aria-hidden>
+          {n.toFixed(stat.decimals)}
+          {stat.suffix}
+        </span>
+        <span className="sr-only">
+          {stat.value.toFixed(stat.decimals)}
+          {stat.suffix}
+        </span>
+      </p>
+      <p className="mt-2 text-sm text-body">{stat.label}</p>
+    </div>
+  );
+}
 
 export default function About() {
   return (
     <section id="about" aria-labelledby="about-title" className="section-pad relative">
-      <div className="container-x grid items-center gap-14 md:grid-cols-[minmax(0,0.85fr)_minmax(0,1fr)] md:gap-16 lg:gap-24">
-        <Reveal className="mx-auto w-full max-w-[420px] md:mx-0">
-          <MaskReveal />
-        </Reveal>
+      <div className="container-x">
+        <SectionHeading
+          id="about-title"
+          index="01"
+          label="About me"
+          title={
+            <>
+              Engineering mindset,
+              <br />
+              product focus.
+            </>
+          }
+        />
 
-        <div>
-          <SectionHeading
-            id="about-title"
-            index="03"
-            label="About"
-            className="!mb-8"
-            title={
-              <>
-                I build for the
-                <br />
-                people using it.
-              </>
-            }
-          />
-          <Reveal delay={0.08}>
-            <div className="max-w-xl space-y-5 text-[17px] leading-relaxed text-body">
-              <p>
-                I’m {site.name}, a software developer from {site.location.split(",")[0]}. I care about what happens on the other side of
-                the screen: whether a page loads fast, whether a form makes sense, and whether the code underneath will still be easy to
-                change next year.
-              </p>
-              <p>
-                Competitive programming in C++ taught me to put correctness and efficiency first, and I bring that habit to every API and
-                interface I build, like Farm2Shop, which connects egg farmers directly with shopkeepers.
-              </p>
-              <p className="text-[15px]">
-                {about.education.degree}, {about.education.school}. {about.education.result}.
-              </p>
-            </div>
+        <div className="grid items-start gap-12 md:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] md:gap-16 lg:gap-24">
+          <Reveal className="mx-auto w-full max-w-[400px] md:mx-0">
+            <figure>
+              <div className="overflow-hidden rounded-[28px] border border-line bg-panel">
+                <Image
+                  src={site.portrait}
+                  alt={`${site.name}, smiling, in a dark suit and tie`}
+                  width={720}
+                  height={897}
+                  className="aspect-[720/897] h-auto w-full object-cover"
+                />
+              </div>
+              <figcaption className="mt-5 flex flex-wrap items-center justify-between gap-3 text-sm text-body">
+                <span className="inline-flex items-center gap-2">
+                  <MapPin className="h-4 w-4 text-accent" aria-hidden />
+                  {site.location}
+                </span>
+                <span className="label-mono text-[11px]">Full-stack (MERN)</span>
+              </figcaption>
+            </figure>
           </Reveal>
-          <Reveal delay={0.14}>
-            <ul className="mt-9 flex flex-wrap gap-2.5">
-              {strengths.map((s, i) => (
-                <li key={s} className="inline-flex items-center gap-2.5 rounded-full border border-line bg-white/[0.03] py-2 pl-2 pr-4 text-sm text-ink">
-                  <span className="label-mono grid h-6 w-6 place-items-center rounded-full bg-white/[0.06] text-[10px] text-accent">
-                    {String(i + 1).padStart(2, "0")}
-                  </span>
-                  {s}
-                </li>
+
+          <div>
+            <Reveal delay={0.06}>
+              <p className="text-[clamp(1.15rem,1.7vw,1.4rem)] leading-relaxed tracking-[-0.01em] text-ink/90">{about.summary}</p>
+            </Reveal>
+
+            <Reveal delay={0.1}>
+              <div className="mt-10 rounded-[18px] border border-line bg-panel p-6">
+                <p className="label-mono text-[11px] text-body">Education</p>
+                <p className="mt-3 text-xl font-semibold tracking-[-0.03em] text-ink">{about.education.degree}</p>
+                <p className="mt-1 text-[15px] text-body">
+                  {about.education.school}, {about.education.result}
+                </p>
+                <p className="label-mono mt-6 text-[11px] text-body">Current focus</p>
+                <ul className="mt-3 flex flex-wrap gap-2">
+                  {about.focus.map((f) => (
+                    <li key={f} className="rounded-full border border-line px-3.5 py-1.5 text-sm text-ink/90">
+                      {f}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </Reveal>
+
+            <div className="mt-10 grid grid-cols-2 gap-x-8 gap-y-8">
+              {stats.map((s, i) => (
+                <Stat key={s.label} stat={s} index={i} />
               ))}
-            </ul>
+            </div>
+          </div>
+        </div>
+
+        {/* what shaped me */}
+        <div className="mt-24 md:mt-32">
+          <Reveal>
+            <p className="label-mono text-body">What shaped me</p>
           </Reveal>
+          <ol className="mt-8 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
+            {chapters.map((c, i) => (
+              <li key={c.title}>
+                <Reveal delay={i * 0.06}>
+                  <div className="flex items-center gap-3">
+                    <span className="label-mono text-accent">{String(i + 1).padStart(2, "0")}</span>
+                    <span className="h-px flex-1 bg-line" />
+                  </div>
+                  <h3 className="mt-4 text-xl font-semibold tracking-[-0.035em] text-ink">{c.title}</h3>
+                  <p className="mt-2 text-[15px] leading-relaxed text-body">{c.detail}</p>
+                </Reveal>
+              </li>
+            ))}
+          </ol>
         </div>
       </div>
     </section>

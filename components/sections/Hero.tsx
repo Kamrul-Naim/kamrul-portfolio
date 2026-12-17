@@ -1,12 +1,12 @@
 "use client";
 import { motion, useReducedMotion } from "motion/react";
-import { siMongodb, siNodedotjs, siReact } from "simple-icons";
-import { hero, skillStrip } from "@/lib/data/site";
+import { Download } from "lucide-react";
+import { hero, site, skillStrip } from "@/lib/data/site";
 import { scrollToId } from "@/lib/scroll";
 import IdCard from "../site/IdCard";
 import RatingBadge from "../reviews/RatingBadge";
+import { GithubIcon, LinkedinIcon } from "../ui/BrandIcons";
 
-const toolIcons = [siReact, siNodedotjs, siMongodb];
 const ease = [0.22, 1, 0.36, 1] as const;
 const AFTER_LOADER = 0.95;
 
@@ -73,10 +73,10 @@ export default function Hero() {
 
             <motion.div {...rise(0.34)} className="mt-9 flex flex-wrap items-center gap-3">
               <a
-                href="#work"
+                href="#projects"
                 onClick={(e) => {
                   e.preventDefault();
-                  scrollToId("work");
+                  scrollToId("projects");
                 }}
                 className="rounded-full bg-cream px-7 py-3.5 text-[15px] font-medium text-cream-ink transition hover:bg-white"
               >
@@ -94,17 +94,33 @@ export default function Hero() {
               </a>
             </motion.div>
 
-            <motion.div {...rise(0.42)} className="mt-10 flex items-center gap-4">
-              <span className="flex gap-1.5">
-                {toolIcons.map((ic) => (
-                  <span key={ic.slug} className="grid h-9 w-9 place-items-center rounded-[10px] border border-line bg-panel">
-                    <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill={`#${ic.hex}`} aria-hidden>
-                      <path d={ic.path} />
-                    </svg>
-                  </span>
-                ))}
-              </span>
-              <span className="text-sm text-body">{hero.tools.join(", ")}</span>
+            <motion.div {...rise(0.42)} className="mt-9 flex flex-wrap items-center gap-2.5">
+              <a
+                href={site.resume}
+                download
+                className="inline-flex items-center gap-2 rounded-full border border-line px-5 py-2.5 text-sm font-medium text-ink transition hover:border-white/30"
+              >
+                <Download className="h-4 w-4" aria-hidden /> Résumé
+              </a>
+              <a
+                href={site.socials.github}
+                target="_blank"
+                rel="noreferrer"
+                aria-label="GitHub (opens in a new tab)"
+                className="grid h-[42px] w-[42px] place-items-center rounded-full border border-line text-ink transition hover:border-white/30"
+              >
+                <GithubIcon className="h-4 w-4" />
+              </a>
+              <a
+                href={site.socials.linkedin}
+                target="_blank"
+                rel="noreferrer"
+                aria-label="LinkedIn (opens in a new tab)"
+                className="grid h-[42px] w-[42px] place-items-center rounded-full border border-line text-ink transition hover:border-white/30"
+              >
+                <LinkedinIcon className="h-4 w-4" />
+              </a>
+              <span className="ml-2 text-sm text-body">{hero.tools.join(", ")}</span>
             </motion.div>
           </div>
         </div>

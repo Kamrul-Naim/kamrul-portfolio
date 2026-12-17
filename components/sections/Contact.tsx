@@ -142,7 +142,7 @@ export default function Contact() {
         <Reveal>
           <div className="rounded-[28px] bg-cream p-6 text-cream-ink sm:p-10 lg:p-14">
             <p className="label-mono text-black/55">
-              <span className="text-accent">{hasReviews ? "05" : "04"} — </span>Contact
+              <span className="text-accent">{hasReviews ? "07" : "06"} — </span>Contact
             </p>
             <div className="mt-6 grid gap-12 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-16">
               <div>

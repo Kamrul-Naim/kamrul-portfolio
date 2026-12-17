@@ -32,6 +32,9 @@ export default function Footer() {
               <a href={site.socials.linkedin} target="_blank" rel="noreferrer" className={link}>LinkedIn</a>
             </li>
             <li>
+              <a href={site.resume} download className={link}>Résumé</a>
+            </li>
+            <li>
               <a href="/privacy" className={link}>Privacy</a>
             </li>
           </ul>

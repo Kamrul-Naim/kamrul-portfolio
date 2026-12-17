@@ -76,7 +76,7 @@ export default function Reviews() {
         <div className="container-x">
           <SectionHeading
             id="reviews-title"
-            index="04"
+            index="06"
             label="Client reviews"
             title={
               <>
