@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { animate, useInView, useReducedMotion } from "motion/react";
+import { animate, motion, useInView, useReducedMotion, useScroll, useSpring, useTransform } from "motion/react";
 import { MapPin } from "lucide-react";
 import { about, site } from "@/lib/data/site";
 import SectionHeading from "../ui/SectionHeading";
@@ -52,6 +52,31 @@ function Stat({ stat, index }: { stat: (typeof stats)[number]; index: number }) 
   );
 }
 
+/** The photo drifts up and down inside its frame as the card moves through the viewport. */
+function Portrait() {
+  const ref = useRef<HTMLDivElement>(null);
+  const reduce = useReducedMotion();
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
+  const smooth = useSpring(scrollYProgress, { stiffness: 120, damping: 30, mass: 0.4 });
+  const y = useTransform(smooth, [0, 1], reduce ? ["0%", "0%"] : ["-7%", "7%"]);
+
+  return (
+    <div ref={ref} className="overflow-hidden rounded-[28px] border border-line bg-panel">
+      <div className="relative aspect-[720/897] overflow-hidden">
+        <motion.div style={{ y }} className="absolute inset-x-0 -inset-y-[8%] will-change-transform">
+          <Image
+            src={site.portrait}
+            alt={`${site.name}, smiling, in a dark suit and tie`}
+            fill
+            sizes="(min-width: 768px) 400px, 100vw"
+            className="object-cover"
+          />
+        </motion.div>
+      </div>
+    </div>
+  );
+}
+
 export default function About() {
   return (
     <section id="about" aria-labelledby="about-title" className="section-pad relative">
@@ -70,17 +95,9 @@ export default function About() {
         />
 
         <div className="grid items-start gap-12 md:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] md:gap-16 lg:gap-24">
-          <Reveal className="mx-auto w-full max-w-[400px] md:mx-0">
+          <Reveal className="mx-auto w-full max-w-[400px] md:sticky md:top-28 md:mx-0 md:self-start">
             <figure>
-              <div className="overflow-hidden rounded-[28px] border border-line bg-panel">
-                <Image
-                  src={site.portrait}
-                  alt={`${site.name}, smiling, in a dark suit and tie`}
-                  width={720}
-                  height={897}
-                  className="aspect-[720/897] h-auto w-full object-cover"
-                />
-              </div>
+              <Portrait />
               <figcaption className="mt-5 flex flex-wrap items-center justify-between gap-3 text-sm text-body">
                 <span className="inline-flex items-center gap-2">
                   <MapPin className="h-4 w-4 text-accent" aria-hidden />
