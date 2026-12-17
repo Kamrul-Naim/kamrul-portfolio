@@ -1,19 +1,27 @@
 import Reveal from "./Reveal";
 
-type Props = { eyebrow: string; title: React.ReactNode; description?: React.ReactNode; id?: string; align?: "left" | "center" };
+type Props = {
+  /** e.g. "01" */
+  index?: string;
+  label: string;
+  title: React.ReactNode;
+  description?: React.ReactNode;
+  id?: string;
+  className?: string;
+};
 
-export default function SectionHeading({ eyebrow, title, description, id, align = "left" }: Props) {
-  const center = align === "center";
+/** "01 — Selected work" in mono caps, then a big tight headline. */
+export default function SectionHeading({ index, label, title, description, id, className = "" }: Props) {
   return (
-    <Reveal className={`mb-12 md:mb-16 ${center ? "mx-auto max-w-2xl text-center" : "max-w-2xl"}`}>
-      <p className={`mb-4 inline-flex items-center gap-3 font-mono text-xs uppercase tracking-[0.3em] text-cyan-300/90 ${center ? "justify-center" : ""}`}>
-        <span className="h-px w-8 bg-gradient-to-r from-transparent to-cyan-300/80" aria-hidden />
-        {eyebrow}
+    <Reveal className={`mb-12 max-w-3xl md:mb-16 ${className}`}>
+      <p className="label-mono text-body">
+        {index && <span className="text-accent">{index} — </span>}
+        {label}
       </p>
-      <h2 id={id} className="font-display text-4xl font-bold leading-[1.05] tracking-tight text-white sm:text-5xl md:text-6xl">
+      <h2 id={id} className="headline mt-5 text-[clamp(2.6rem,6.4vw,5.25rem)] text-ink">
         {title}
       </h2>
-      {description && <p className="mt-5 text-base leading-relaxed text-muted md:text-lg">{description}</p>}
+      {description && <p className="mt-6 max-w-xl text-[17px] leading-relaxed text-body">{description}</p>}
     </Reveal>
   );
 }

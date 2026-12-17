@@ -29,7 +29,7 @@ function Avatar({ name, src }: { name: string; src: string | null }) {
     );
   }
   return (
-    <span aria-hidden className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white/[0.07] text-xs font-semibold text-white/80">
+    <span aria-hidden className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white/[0.07] text-xs font-semibold text-ink/80">
       {initials}
     </span>
   );
@@ -40,16 +40,16 @@ function Quote({ review }: { review: PublicReview }) {
   return (
     <figure>
       <Stars value={review.rating} size={16} />
-      <blockquote className={`mt-6 whitespace-pre-line font-display font-normal tracking-[-0.01em] text-white ${quoteSize(review.comment.length)}`}>
-        <span aria-hidden className="text-amber-200/70">“</span>
+      <blockquote className={`mt-6 whitespace-pre-line font-medium tracking-[-0.035em] text-ink ${quoteSize(review.comment.length)}`}>
+        <span aria-hidden className="text-accent">“</span>
         {review.comment}
-        <span aria-hidden className="text-amber-200/70">”</span>
+        <span aria-hidden className="text-accent">”</span>
       </blockquote>
       <figcaption className="mt-8 flex items-center gap-3">
         <Avatar name={review.name} src={review.avatar} />
         <span className="min-w-0 text-sm leading-snug">
-          <span className="block font-semibold text-white">{review.name}</span>
-          <span className="block text-muted">
+          <span className="block font-semibold text-ink">{review.name}</span>
+          <span className="block text-body">
             {meta ? `${meta}, ` : ""}
             {monthYear.format(new Date(review.createdAt))}
           </span>
@@ -74,16 +74,27 @@ export default function Reviews() {
     <section id="reviews" aria-labelledby="reviews-title" hidden={!has} className="section-pad relative">
       {has && review && (
         <div className="container-x">
-          <SectionHeading id="reviews-title" eyebrow="Client reviews" title="What clients say" />
+          <SectionHeading
+            id="reviews-title"
+            index="04"
+            label="Client reviews"
+            title={
+              <>
+                What clients
+                <br />
+                say.
+              </>
+            }
+          />
 
-          <div className="grid gap-12 border-t border-white/10 pt-10 md:pt-14 lg:grid-cols-[minmax(0,15rem)_minmax(0,1fr)] lg:gap-20">
+          <div className="grid gap-12 border-t border-line pt-10 md:pt-14 lg:grid-cols-[minmax(0,15rem)_minmax(0,1fr)] lg:gap-20">
             {/* the average, said once and plainly */}
             <Reveal>
-              <p className="font-display text-[5.5rem] font-semibold leading-none tracking-[-0.04em] text-white tabular-nums sm:text-[7rem]">
+              <p className="headline text-[6rem] tabular-nums text-ink sm:text-[8rem]">
                 {data.summary.average.toFixed(1)}
               </p>
               <Stars value={data.summary.average} size={18} className="mt-4" />
-              <p className="mt-3 text-sm leading-relaxed text-muted">
+              <p className="mt-3 text-sm leading-relaxed text-body">
                 Average from {data.summary.count} client{data.summary.count === 1 ? "" : "s"}, each verified by Google sign-in.
               </p>
             </Reveal>
@@ -131,7 +142,7 @@ export default function Reviews() {
                         type="button"
                         onClick={() => go(-1)}
                         aria-label="Previous review"
-                        className="grid h-11 w-11 place-items-center rounded-full border border-white/15 text-white/80 transition hover:border-white/40 hover:text-white"
+                        className="grid h-11 w-11 place-items-center rounded-full border border-line text-ink transition hover:border-white/30"
                       >
                         <ArrowLeft className="h-4 w-4" aria-hidden />
                       </button>
@@ -139,13 +150,13 @@ export default function Reviews() {
                         type="button"
                         onClick={() => go(1)}
                         aria-label="Next review"
-                        className="grid h-11 w-11 place-items-center rounded-full border border-white/15 text-white/80 transition hover:border-white/40 hover:text-white"
+                        className="grid h-11 w-11 place-items-center rounded-full border border-line text-ink transition hover:border-white/30"
                       >
                         <ArrowRight className="h-4 w-4" aria-hidden />
                       </button>
                     </div>
-                    <p className="text-sm tabular-nums text-muted">
-                      <span className="text-white">{index + 1}</span> of {total}
+                    <p className="text-sm tabular-nums text-body">
+                      <span className="text-ink">{index + 1}</span> of {total}
                     </p>
                   </div>
                 )}

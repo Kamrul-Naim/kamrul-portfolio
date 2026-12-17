@@ -1,9 +1,8 @@
 "use client";
 import { useState } from "react";
-import { AnimatePresence, motion } from "motion/react";
-import { ArrowUpRight, Check, Copy, Loader2, Mail, MapPin, Send, TriangleAlert } from "lucide-react";
+import { ArrowUpRight, Check, Copy, FileText, Loader2 } from "lucide-react";
 import { site } from "@/lib/data/site";
-import SectionHeading from "../ui/SectionHeading";
+import { useHasReviews } from "@/lib/reviews/useReviews";
 import Reveal from "../ui/Reveal";
 import { GithubIcon, LinkedinIcon } from "../ui/BrandIcons";
 
@@ -14,17 +13,44 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 function validate(data: FormData): Errors {
   const errors: Errors = {};
-  const name = String(data.get("name") ?? "").trim();
-  const email = String(data.get("email") ?? "").trim();
-  const message = String(data.get("message") ?? "").trim();
-  if (name.length < 2) errors.name = "Please enter your name.";
-  if (!EMAIL_RE.test(email)) errors.email = "Please enter a valid email address.";
-  if (message.length < 10) errors.message = "Please write at least 10 characters.";
+  if (String(data.get("name") ?? "").trim().length < 2) errors.name = "Add your name.";
+  if (!EMAIL_RE.test(String(data.get("email") ?? "").trim())) errors.email = "Add an email address I can reply to.";
+  if (String(data.get("message") ?? "").trim().length < 10) errors.message = "Write at least 10 characters.";
   return errors;
 }
 
-const inputClass =
-  "w-full rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3 text-white placeholder:text-white/30 outline-none transition focus:border-cyan-300/60 focus:bg-white/[0.06] focus:ring-4 focus:ring-cyan-300/10 aria-[invalid=true]:border-rose-400/70";
+const field =
+  "w-full rounded-[12px] border border-black/10 bg-white px-4 py-3 text-[15px] text-cream-ink outline-none transition placeholder:text-black/35 focus:border-black/40 aria-[invalid=true]:border-accent";
+
+function CopyEmail() {
+  const [copied, setCopied] = useState(false);
+  return (
+    <div className="flex items-center justify-between gap-4 border-y border-black/10 py-5">
+      <div className="min-w-0">
+        <p className="label-mono text-[11px] text-black/50">Email</p>
+        <a href={`mailto:${site.email}`} className="mt-1 block truncate text-lg font-medium tracking-[-0.02em] hover:underline sm:text-xl">
+          {site.email}
+        </a>
+      </div>
+      <button
+        type="button"
+        onClick={async () => {
+          try {
+            await navigator.clipboard.writeText(site.email);
+            setCopied(true);
+            setTimeout(() => setCopied(false), 1800);
+          } catch {
+            window.location.href = `mailto:${site.email}`;
+          }
+        }}
+        className="label-mono inline-flex shrink-0 items-center gap-2 rounded-full border border-black/15 px-4 py-2.5 text-[11px] transition hover:bg-black hover:text-cream"
+      >
+        {copied ? <Check className="h-3.5 w-3.5" aria-hidden /> : <Copy className="h-3.5 w-3.5" aria-hidden />}
+        <span aria-live="polite">{copied ? "Copied" : "Copy"}</span>
+      </button>
+    </div>
+  );
+}
 
 function ContactForm() {
   const [status, setStatus] = useState<Status>("idle");
@@ -37,7 +63,6 @@ function ContactForm() {
     const errs = validate(data);
     setErrors(errs);
     if (Object.keys(errs).length) return;
-
     setStatus("sending");
     try {
       // Netlify Forms: post url-encoded data to the static form definition
@@ -55,182 +80,113 @@ function ContactForm() {
   }
 
   return (
-    <form
-      name="contact"
-      method="POST"
-      noValidate
-      onSubmit={onSubmit}
-      className="glass relative overflow-hidden rounded-3xl p-6 sm:p-8"
-      aria-describedby="form-status"
-    >
+    <form name="contact" method="POST" noValidate onSubmit={onSubmit} aria-describedby="form-status" className="space-y-3">
       <input type="hidden" name="form-name" value="contact" />
       <p className="hidden">
         <label>
           Leave this field empty: <input name="bot-field" tabIndex={-1} autoComplete="off" />
         </label>
       </p>
-
-      <div className="grid gap-5 sm:grid-cols-2">
+      <div className="grid gap-3 sm:grid-cols-2">
         <div>
-          <label htmlFor="name" className="mb-2 block text-sm font-medium text-white/80">Name</label>
-          <input id="name" name="name" autoComplete="name" placeholder="Your name" className={inputClass}
+          <label htmlFor="name" className="sr-only">Name</label>
+          <input id="name" name="name" autoComplete="name" placeholder="Your name" className={field}
             aria-invalid={!!errors.name} aria-describedby={errors.name ? "name-error" : undefined} />
-          {errors.name && <p id="name-error" className="mt-1.5 text-xs text-rose-300">{errors.name}</p>}
+          {errors.name && <p id="name-error" className="mt-1.5 text-xs text-accent">{errors.name}</p>}
         </div>
         <div>
-          <label htmlFor="email" className="mb-2 block text-sm font-medium text-white/80">Email</label>
-          <input id="email" name="email" type="email" autoComplete="email" placeholder="you@company.com" className={inputClass}
+          <label htmlFor="email" className="sr-only">Email</label>
+          <input id="email" name="email" type="email" autoComplete="email" placeholder="Email" className={field}
             aria-invalid={!!errors.email} aria-describedby={errors.email ? "email-error" : undefined} />
-          {errors.email && <p id="email-error" className="mt-1.5 text-xs text-rose-300">{errors.email}</p>}
+          {errors.email && <p id="email-error" className="mt-1.5 text-xs text-accent">{errors.email}</p>}
         </div>
       </div>
-      <div className="mt-5">
-        <label htmlFor="subject" className="mb-2 block text-sm font-medium text-white/80">
-          Subject <span className="text-white/40">(optional)</span>
-        </label>
-        <input id="subject" name="subject" placeholder="Job opportunity, freelance project, collaboration…" className={inputClass} />
+      <div>
+        <label htmlFor="subject" className="sr-only">Subject (optional)</label>
+        <input id="subject" name="subject" placeholder="Subject (optional)" className={field} />
       </div>
-      <div className="mt-5">
-        <label htmlFor="message" className="mb-2 block text-sm font-medium text-white/80">Message</label>
-        <textarea id="message" name="message" rows={5} placeholder="Tell me a little about what you have in mind…"
-          className={`${inputClass} resize-y`} aria-invalid={!!errors.message}
-          aria-describedby={errors.message ? "message-error" : undefined} />
-        {errors.message && <p id="message-error" className="mt-1.5 text-xs text-rose-300">{errors.message}</p>}
+      <div>
+        <label htmlFor="message" className="sr-only">Message</label>
+        <textarea id="message" name="message" rows={5} placeholder="What are you building?" className={`${field} resize-y`}
+          aria-invalid={!!errors.message} aria-describedby={errors.message ? "message-error" : undefined} />
+        {errors.message && <p id="message-error" className="mt-1.5 text-xs text-accent">{errors.message}</p>}
       </div>
-
-      <div className="mt-7 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-wrap items-center gap-4 pt-1">
         <button
           type="submit"
           disabled={status === "sending"}
-          className="group inline-flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-cyan-400 to-violet-500 px-7 py-3.5 font-semibold text-space-950 shadow-[0_10px_40px_-12px_rgba(34,211,238,0.7)] transition hover:-translate-y-0.5 disabled:cursor-wait disabled:opacity-70"
+          className="inline-flex items-center gap-2 rounded-full bg-cream-ink px-7 py-3.5 text-[15px] font-medium text-cream transition hover:bg-black disabled:opacity-60"
         >
-          {status === "sending" ? (
-            <>
-              <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> Sending…
-            </>
-          ) : (
-            <>
-              Send Message <Send className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden />
-            </>
-          )}
+          {status === "sending" && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
+          {status === "sending" ? "Sending…" : "Send message"}
         </button>
-        <div id="form-status" role="status" aria-live="polite" className="text-sm">
-          <AnimatePresence mode="wait">
-            {status === "sent" && (
-              <motion.p key="ok" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
-                className="flex items-center gap-2 text-emerald-300">
-                <Check className="h-4 w-4" aria-hidden /> Thanks! Your message has been sent.
-              </motion.p>
-            )}
-            {status === "error" && (
-              <motion.p key="err" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
-                className="flex items-center gap-2 text-rose-300">
-                <TriangleAlert className="h-4 w-4 shrink-0" aria-hidden />
-                <span>
-                  Couldn&apos;t send right now. Please email{" "}
-                  <a className="underline" href={`mailto:${site.email}`}>{site.email}</a>.
-                </span>
-              </motion.p>
-            )}
-          </AnimatePresence>
-        </div>
+        <p id="form-status" role="status" aria-live="polite" className="text-sm">
+          {status === "sent" && <span className="text-emerald-700">Message sent. I’ll reply by email soon.</span>}
+          {status === "error" && <span className="text-accent">Your message was not sent. Try again, or email me directly.</span>}
+        </p>
       </div>
     </form>
   );
 }
 
-function CopyEmail() {
-  const [copied, setCopied] = useState(false);
-  return (
-    <button
-      type="button"
-      onClick={async () => {
-        try {
-          await navigator.clipboard.writeText(site.email);
-          setCopied(true);
-          setTimeout(() => setCopied(false), 1800);
-        } catch {
-          /* clipboard unavailable */
-        }
-      }}
-      className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-white/10 bg-white/5 text-muted transition hover:text-white"
-      aria-label={copied ? "Email copied" : "Copy email address"}
-    >
-      {copied ? <Check className="h-4 w-4 text-emerald-300" /> : <Copy className="h-4 w-4" />}
-    </button>
-  );
-}
-
 export default function Contact() {
-  const channels = [
-    { label: "LinkedIn", value: "in/kamrulhasannaim", href: site.socials.linkedin, Icon: LinkedinIcon, hover: "hover:border-[#0a66c2]/70" },
-    { label: "GitHub", value: "Kamrul-Naim", href: site.socials.github, Icon: GithubIcon, hover: "hover:border-white/40" },
+  const hasReviews = useHasReviews();
+  const socials = [
+    { href: site.socials.github, label: "GitHub", Icon: GithubIcon },
+    { href: site.socials.linkedin, label: "LinkedIn", Icon: LinkedinIcon },
   ];
 
   return (
     <section id="contact" aria-labelledby="contact-title" className="section-pad relative">
-      <div aria-hidden className="absolute inset-x-0 top-1/3 -z-10 mx-auto h-96 max-w-4xl rounded-full bg-gradient-to-r from-cyan-500/10 via-violet-500/10 to-fuchsia-500/10 blur-[120px]" />
       <div className="container-x">
-        <SectionHeading
-          id="contact-title"
-          eyebrow="Get in touch"
-          title={
-            <>
-              Let&apos;s build something
-              <br />
-              <span className="text-gradient">together.</span>
-            </>
-          }
-          description="I'm open to software engineering roles, freelance projects and interesting collaborations. Send a message and I'll get back to you."
-        />
-
-        <div className="grid gap-8 lg:grid-cols-[0.85fr_1.15fr] [&>*]:min-w-0">
-          <Reveal className="space-y-4">
-            <div className="glass rounded-3xl p-5 sm:p-6">
-              <p className="text-xs uppercase tracking-[0.25em] text-muted">Email</p>
-              <div className="mt-3 flex items-center justify-between gap-3">
-                <a href={`mailto:${site.email}`} className="flex min-w-0 items-center gap-3 text-white hover:text-cyan-200">
-                  <span className="hidden h-11 w-11 shrink-0 place-items-center rounded-xl bg-cyan-400/10 text-cyan-300 min-[400px]:grid">
-                    <Mail className="h-5 w-5" aria-hidden />
-                  </span>
-                  <span className="break-words font-display text-sm font-semibold min-[400px]:text-base sm:text-lg lg:text-base xl:text-lg">
-                    {site.email.split("@")[0]}@<wbr />
-                    {site.email.split("@")[1]}
-                  </span>
-                </a>
-                <CopyEmail />
+        <Reveal>
+          <div className="rounded-[28px] bg-cream p-6 text-cream-ink sm:p-10 lg:p-14">
+            <p className="label-mono text-black/55">
+              <span className="text-accent">{hasReviews ? "05" : "04"} — </span>Contact
+            </p>
+            <div className="mt-6 grid gap-12 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-16">
+              <div>
+                <h2 id="contact-title" className="headline text-[clamp(2.8rem,6.6vw,5.4rem)]">
+                  Let’s build something worth using.
+                </h2>
+                <p className="mt-6 max-w-md text-[17px] leading-relaxed text-black/60">
+                  Tell me about your project, a role, or an idea you want to test.
+                </p>
+                <div className="mt-10">
+                  <CopyEmail />
+                </div>
+                <ul className="mt-6 flex flex-wrap gap-2.5">
+                  {socials.map(({ href, label, Icon }) => (
+                    <li key={label}>
+                      <a
+                        href={href}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-2 rounded-full border border-black/12 px-4 py-2.5 text-sm font-medium transition hover:bg-black hover:text-cream"
+                      >
+                        <Icon className="h-4 w-4" /> {label}
+                        <span className="sr-only">(opens in a new tab)</span>
+                      </a>
+                    </li>
+                  ))}
+                  <li>
+                    <a
+                      href={site.resume}
+                      download
+                      className="inline-flex items-center gap-2 rounded-full border border-black/12 px-4 py-2.5 text-sm font-medium transition hover:bg-black hover:text-cream"
+                    >
+                      <FileText className="h-4 w-4" aria-hidden /> Résumé
+                      <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
+                    </a>
+                  </li>
+                </ul>
+              </div>
+              <div className="lg:pt-2">
+                <ContactForm />
               </div>
             </div>
-            {channels.map(({ label, value, href, Icon, hover }) => (
-              <a
-                key={label}
-                href={href}
-                target="_blank"
-                rel="noreferrer"
-                className={`glass group flex items-center justify-between gap-3 rounded-3xl p-5 transition sm:p-6 hover:-translate-y-0.5 ${hover}`}
-              >
-                <span className="flex min-w-0 items-center gap-3">
-                  <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-white/5 text-white">
-                    <Icon className="h-5 w-5" />
-                  </span>
-                  <span className="min-w-0">
-                    <span className="block text-xs uppercase tracking-[0.25em] text-muted">{label}</span>
-                    <span className="block truncate font-display text-sm font-semibold text-white min-[400px]:text-base">{value}</span>
-                  </span>
-                </span>
-                <ArrowUpRight className="h-5 w-5 shrink-0 text-muted transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-white" aria-hidden />
-                <span className="sr-only">(opens in a new tab)</span>
-              </a>
-            ))}
-            <p className="flex items-center gap-2 px-2 pt-2 text-sm text-muted">
-              <MapPin className="h-4 w-4 text-cyan-300" aria-hidden /> Based in {site.location}
-            </p>
-          </Reveal>
-
-          <Reveal delay={0.1}>
-            <ContactForm />
-          </Reveal>
-        </div>
+          </div>
+        </Reveal>
       </div>
     </section>
   );

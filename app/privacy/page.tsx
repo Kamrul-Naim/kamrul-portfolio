@@ -59,7 +59,7 @@ export default function PrivacyPage() {
           <h2>Removing your data</h2>
           <p>
             To change or delete your review or any message you sent, email{" "}
-            <a href={`mailto:${site.email}`} className="text-cyan-300 underline underline-offset-4">
+            <a href={`mailto:${site.email}`} className="text-accent underline underline-offset-4">
               {site.email}
             </a>{" "}
             from the same address and it will be removed.
